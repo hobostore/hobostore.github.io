@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#141d2a">
+<title>Hobo Store for Android</title>
+<style>
+:root{color-scheme:dark}*{box-sizing:border-box}body{margin:0;min-height:100svh;display:grid;place-items:center;padding:24px;background:#141d2a;color:#f4f7ff;font:16px/1.55 system-ui,sans-serif}main{width:min(100%,480px);padding:clamp(24px,6vw,44px);border-radius:28px;border:1px solid #445970;background:linear-gradient(140deg,#2c415b,#1c2838 75%);box-shadow:0 20px 70px #0c131e}h1{margin:0;font-size:clamp(2rem,7vw,3rem);line-height:1.1}p,small{color:#c7d4e7}a{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:12px 20px;border-radius:14px;background:#b7d5ff;color:#101c2c;text-decoration:none;font-weight:700}a:focus-visible{outline:3px solid #f4f7ff;outline-offset:4px}small{display:block;margin-top:18px}
+</style>
+</head>
+<body>
+<main>
+<h1>Hobo Store</h1>
+<p>Install the Android store to browse, install and update apps and games. No account needed.</p>
+<a id="download" href="/hobo-app-releases/live/">Download Hobo Store</a>
+<small>For Android 8 or newer. Android will ask you to confirm the install. Keep Play Protect on.</small>
+</main>
+<script>
+// The existing release page remains the single source of the current download.
+const button = document.getElementById('download');
+fetch(button.href, {cache:'no-cache', redirect:'error'}).then(response => {
+  if (!response.ok) throw new Error('Download page unavailable');
+  return response.text();
+}).then(html => {
+  const documentCopy = new DOMParser().parseFromString(html, 'text/html');
+  for (const link of documentCopy.querySelectorAll('a[href]')) {
+    const url = new URL(link.getAttribute('href'), location.origin);
+    const path = url.pathname.match(/^\/hobostore\/hobo-app-releases\/releases\/download\/store-v([0-9]+\.[0-9]+\.[0-9]+)\/Hobo-Store-([0-9]+\.[0-9]+\.[0-9]+)\.apk$/);
+    if (url.origin === 'https://github.com' && !url.username && !url.password && !url.search && !url.hash && path && path[1] === path[2]) {
+      button.href = url.href;
+      break;
+    }
+  }
+}).catch(() => { /* The existing download page remains the fallback. */ });
+</script>
+</body>
+</html>
